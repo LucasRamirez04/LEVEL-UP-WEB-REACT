@@ -19,4 +19,9 @@ export const cerrarSesion = () => {
     localStorage.removeItem(USER_KEY);
 };
 
+export const obtenerRol = () => {
+    const usuario = getUsuario();
+    return usuario?.rol_usuario || usuario?.rol || null;
+};
+
 export const estaLogueado = () => getToken() !== null;
