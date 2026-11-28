@@ -1,14 +1,29 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import DetalleProducto from "./DetalleProducto";
-import { productosIniciales } from "../../data/productos";
+import { buscarProducto } from "../../api/productoApi";
+
+// se reemplaza la llamada al backend por datos falsos
+vi.mock("../../api/productoApi");
+
+const productoFalso = {
+  codigo_producto: 1,
+  categoria: { id_categoria: 1, nombre_categoria: "Juegos de Mesa" },
+  nombre_producto: "Catan",
+  descripcion_producto: "Juego de estrategia",
+  precio_producto: 29000,
+  porcentaje_producto: 30,
+  stock_producto: 3,
+  imagen_producto: "/img/catan.jpg",
+};
 
 beforeEach(() => {
   localStorage.clear();
+  buscarProducto.mockResolvedValue(productoFalso);
 });
 
-// DetalleProducto lee el código desde la URL, se renderiza dentro de una ruta
+// DetalleProducto lee el codigo desde la URL se renderiza dentro de una ruta
 function renderizarDetalle(codigo) {
   render(
     <MemoryRouter initialEntries={[`/productos/${codigo}`]}>
@@ -19,9 +34,9 @@ function renderizarDetalle(codigo) {
   );
 }
 
-test("Muestra el nombre del producto cuando el código existe", () => {
-  const producto = productosIniciales[0];
-  renderizarDetalle(producto.codigo);
+test("Muestra el nombre del producto cuando el código existe", async () => {
+  renderizarDetalle(productoFalso.codigo_producto);
 
-  expect(screen.getByRole("heading", { name: producto.nombre })).toBeInTheDocument();
+  // el producto llega desde el backend por eso se espera a que cargue
+  expect(await screen.findByRole("heading", { name: "Catan" })).toBeInTheDocument();
 });
