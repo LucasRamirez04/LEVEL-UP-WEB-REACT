@@ -10,6 +10,7 @@ import InicioSesion from "./pages/InicioSesion/InicioSesion";
 import RegistroUsuario from "./pages/RegistroUsuario/RegistroUsuario";
 import Administrador from "./pages/Administrador/Administrador";
 import Pago from "./pages/Pago/Pago";
+import RutaProtegida from "./components/RutaProtegida/RutaProtegida";
 
 export default function AppRoutes() {
   return (
@@ -22,8 +23,24 @@ export default function AppRoutes() {
       <Route path="/contacto" element={<Contacto />} />
       <Route path="/login" element={<InicioSesion />} />
       <Route path="/registro" element={<RegistroUsuario />} />
-      <Route path="/administrador" element={<Administrador />} />
-      <Route path="/pago" element={<Pago />} />
+
+      {/* solo un usuario logeado con rol de administrador puede acceder a la vista administrador*/}
+      <Route path="/administrador"
+        element={
+          <RutaProtegida rolRequerido="ADMINISTRADOR">
+            <Administrador />
+          </RutaProtegida>
+          } 
+      />
+
+      {/* solo un usuario logeado puede acceder a la vista pago */}
+      <Route path="/pago" 
+        element={
+          <RutaProtegida> 
+            <Pago />
+          </RutaProtegida>
+        } 
+      />
     </Routes>
   );
 }
