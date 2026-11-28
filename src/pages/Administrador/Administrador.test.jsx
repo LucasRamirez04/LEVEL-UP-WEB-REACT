@@ -1,24 +1,64 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, redirect } from "react-router-dom";
-import { expect, test } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { expect, test, vi } from "vitest";
 import Administrador from "./Administrador";
-import { productosIniciales } from "../../data/productos";
+import { obtenerProductos, agregarProducto } from "../../api/productoApi";
+import { obtenerCategorias } from "../../api/categoriaApi";
+import { listarUsuarios } from "../../api/usuariosApi";
+import { obtenerVentas } from "../../api/ventaApi";
+import { obtenerDetallesVenta } from "../../api/detalleVentasApi";
 
-test("Probar que el formulario vacío no debe agregar productos al storage" , () => {
-    //limpiar localStorage
-    localStorage.clear();
+// 1. Mocks de las APIs que usa Administrador.jsx
+vi.mock("../../api/productoApi", () => ({
+  obtenerProductos: vi.fn(),
+  agregarProducto: vi.fn(),
+  actualizarProducto: vi.fn(),
+  eliminarProducto: vi.fn(),
+}));
 
-    render(
-        <MemoryRouter>
-            <Administrador />
-        </MemoryRouter>
-    )
+vi.mock("../../api/categoriaApi", () => ({
+  obtenerCategorias: vi.fn(),
+}));
 
-    // 1. Hacer click en guardar sin registrar ningún campo
-    const botonesGuardar = screen.getAllByRole("button", {name : /guardar/i});
-    fireEvent.click(botonesGuardar[0]);
+vi.mock("../../api/usuariosApi", () => ({
+  listarUsuarios: vi.fn(),
+  crearUsuario: vi.fn(),
+  actualizarUsuario: vi.fn(),
+  eliminarUsuario: vi.fn(),
+}));
 
-    //2. verificar que no aumento el tamaño de la lista en el localStorage
-    const productosGuardados = JSON.parse(localStorage.getItem("productos"));
-    expect(productosGuardados.length).toBe(productosIniciales.length)
+vi.mock("../../api/ventaApi", () => ({
+  obtenerVentas: vi.fn(),
+}));
+
+vi.mock("../../api/detalleVentasApi", () => ({
+  obtenerDetallesVenta: vi.fn(),
+}));
+
+test("Probar que el formulario vacío no debe enviar un producto a la API", async () => {
+  vi.clearAllMocks();
+
+  // Respuestas simuladas para la carga inicial (Promise.all)
+  obtenerProductos.mockResolvedValue([]);
+  obtenerCategorias.mockResolvedValue([
+    { id_categoria: 1, nombre_categoria: "Juegos de Mesa" },
+  ]);
+  listarUsuarios.mockResolvedValue([]);
+  obtenerVentas.mockResolvedValue([]);
+  obtenerDetallesVenta.mockResolvedValue([]);
+
+  render(
+    <MemoryRouter>
+      <Administrador />
+    </MemoryRouter>
+  );
+
+  // 1. Esperar a que aparezcan los botones "Guardar"
+  const botonesGuardar = await screen.findAllByRole("button", { name: /guardar/i });
+
+  // 2. Hacer clic en Guardar del formulario de productos sin llenar ningún campo
+  fireEvent.click(botonesGuardar[0]);
+
+  // 3. Verificar que nunca se llamó a la API para crear el producto
+  expect(agregarProducto).not.toHaveBeenCalled();
 });
