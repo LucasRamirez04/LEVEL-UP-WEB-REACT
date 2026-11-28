@@ -72,7 +72,7 @@ export default function DetalleProducto() {
 
     // Despacha evento global para que Navbar actualice su contador
     window.dispatchEvent(new Event("storage"));
-    
+
     setMostrarAlerta(true);
     setMensajeAlerta(`"${prod.nombre}" agregado al carrito (${unidades} unidad(es)).`);
     setTipoAlerta("success");
@@ -154,6 +154,9 @@ export default function DetalleProducto() {
               <div className="col-12 col-md-6">
                 <h1 className="text-white h3">{producto.nombre}</h1>
                 <p className={styles.textoSecundario}>{producto.categoria}</p>
+                <p className={styles.descripcionDetalle}>
+                  {producto.descripcion || "Este producto no tiene descripción."}
+                </p>
                 <p className={styles.precioDetalle}>{formatearPrecio(precioMostrado)}</p>
                 <p className={styles.textoSecundario}>
                   Stock disponible: {producto.stock} unidad(es).
