@@ -1,9 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import CarritoOffcanvas from "../../components/CarritoOffcanvas/CarritoOffcanvas";
-import { productosIniciales as listaProductosBase, calcularPrecioFinal, formatearPrecio } from "../../data/productos";
+import { calcularPrecioFinal, formatearPrecio } from "../../data/productos";
+import { buscarProducto } from "../../api/productoApi";
+import { adaptarProducto } from "../../api/adaptadorProducto";
 import styles from "./DetalleProducto.module.css";
 import App_alert from "../../components/alerta/alerta";
 
@@ -15,14 +17,23 @@ export default function DetalleProducto() {
   const [mensajeAlerta, setMensajeAlerta] = useState("");
   const [tipoAlerta, setTipoAlerta] = useState("");
 
-  // Busca el producto en localStorage o en la lista base si no hay nada guardado
-  const producto = useMemo(() => {
-    const productosGuardados = JSON.parse(localStorage.getItem("productos"));
-    const lista =
-      productosGuardados && productosGuardados.length > 0
-        ? productosGuardados
-        : listaProductosBase;
-    return lista.find((p) => p.codigo === codigo) || null;
+  const [producto, setProducto] = useState(null);
+  const [cargando, setCargando] = useState(true);
+
+  // pide el producto al backend (GET /api/v1/productos/{id}) si no existe responde 404 y queda en null
+  useEffect(() => {
+    const cargarProducto = async () => {
+      setCargando(true);
+      try {
+        const data = await buscarProducto(codigo);
+        setProducto(data ? adaptarProducto(data) : null);
+      } catch {
+        setProducto(null);
+      } finally {
+        setCargando(false);
+      }
+    };
+    cargarProducto();
   }, [codigo]);
 
   // Guarda en localStorage directamente
@@ -67,6 +78,23 @@ export default function DetalleProducto() {
     setTipoAlerta("success");
     return true;
   };
+
+  if (cargando) {
+    return (
+      <>
+        <Navbar />
+        <CarritoOffcanvas />
+
+        <main className="flex-grow-1 contenedor-principal mt-5 pt-4">
+          <div className="container py-5 text-center">
+            <p className="text-white">Cargando producto...</p>
+          </div>
+        </main>
+
+        <Footer />
+      </>
+    );
+  }
 
   if (!producto) {
     return (
