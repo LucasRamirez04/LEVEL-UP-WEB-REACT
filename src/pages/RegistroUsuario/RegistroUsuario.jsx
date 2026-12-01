@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
@@ -23,6 +23,13 @@ export default function RegistroUsuario() {
   const [mensajeAlerta, setMensajeAlerta] = useState("");
   const [tipoAlerta, setTipoAlerta] = useState("");
   const [cargando, setCargando] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   function mostrarMensaje(mensaje, tipo = "danger") {
     setMensajeAlerta(mensaje);
@@ -114,11 +121,21 @@ export default function RegistroUsuario() {
       rol: "Cliente",
     };
 
+    let redirigiendo = false;
     setCargando(true);
     try {
       await registro(nuevoUsuario);
-      mostrarMensaje("¡Registro exitoso! Ya puedes iniciar sesión.", "success");
-      navigate("/login");
+      mostrarMensaje(
+        `Usuario ${form.nombre.trim()} Registrado correctamente!. Ya puedes iniciar sesión.`,
+        "success"
+      );
+
+      // Espera breve para que la alerta de registro sea visible antes de redirigir
+      redirigiendo = true;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        navigate("/login");
+      }, 1500);
     } catch (error) {
       mostrarMensaje(
         error?.message === "Error 400"
@@ -127,7 +144,9 @@ export default function RegistroUsuario() {
         "danger"
       );
     } finally {
-      setCargando(false);
+      if (!redirigiendo) {
+        setCargando(false);
+      }
     }
   }
 
