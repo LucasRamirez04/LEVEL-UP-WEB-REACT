@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
@@ -13,11 +13,18 @@ export default function InicioSesion() {
   const [clave, setClave] = useState("");
   const [cargando, setCargando] = useState(false);
   const navigate = useNavigate();
+  const timerRef = useRef(null);
 
   // Estados de alerta
   const [mostrarAlerta, setMostrarAlerta] = useState(false);
   const [mensajeAlerta, setMensajeAlerta] = useState("");
   const [tipoAlerta, setTipoAlerta] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -38,6 +45,7 @@ export default function InicioSesion() {
       return;
     }
 
+    let redirigiendo = false;
     setCargando(true);
     try {
       // Limpia una eventual sesión previa para evitar redirección 401 en client.js ante credenciales inválidas
@@ -45,7 +53,7 @@ export default function InicioSesion() {
       const data = await login(correoLimpio, claveLimpia);
 
       guardarToken(data.token);
-            guardarUsuario({
+      guardarUsuario({
         nombre: data.nombres,
         rol: data.rol,
         correo: correoLimpio,
@@ -55,10 +63,17 @@ export default function InicioSesion() {
       // Notifica al Navbar para actualizar nombre y botón de salida
       window.dispatchEvent(new Event("storage"));
 
+      const nombreUsuario = data.nombres || correoLimpio;
       setMostrarAlerta(true);
-      setMensajeAlerta("¡Bienvenido " + (data.nombres || correoLimpio) + "!");
+      setMensajeAlerta(`¡Bienvenido ${nombreUsuario}!`);
       setTipoAlerta("success");
-      navigate("/");
+
+      // Espera breve para que la alerta de bienvenida sea visible antes de redirigir
+      redirigiendo = true;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        navigate("/");
+      }, 1500);
     } catch (error) {
       setMostrarAlerta(true);
       setMensajeAlerta(
@@ -68,7 +83,9 @@ export default function InicioSesion() {
       );
       setTipoAlerta("danger");
     } finally {
-      setCargando(false);
+      if (!redirigiendo) {
+        setCargando(false);
+      }
     }
   }
 
