@@ -609,7 +609,6 @@ export default function Administrador() {
                           onChange={(e) => setFormUser({ ...formUser, rol: e.target.value })}
                         >
                           <option value="CLIENTE">Cliente</option>
-                          <option value="VENDEDOR">Vendedor</option>
                           <option value="ADMINISTRADOR">Administrador</option>
                         </select>
                       </div>
@@ -797,7 +796,7 @@ export default function Administrador() {
                     <tr><td>RUN</td><td>Obligatorio</td><td>7 a 9 car., sin puntos ni guión.</td></tr>
                     <tr><td>Nombres</td><td>Obligatorio</td><td>Máximo 50 caracteres.</td></tr>
                     <tr><td>Correo</td><td>Obligatorio</td><td>@duoc.cl, @profesor.duoc.cl, @gmail.com.</td></tr>
-                    <tr><td>Tipo Usuario</td><td>Obligatorio</td><td>ADMINISTRADOR, VENDEDOR, CLIENTE.</td></tr>
+                    <tr><td>Tipo Usuario</td><td>Obligatorio</td><td>ADMINISTRADOR Y CLIENTE.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -817,7 +816,6 @@ export default function Administrador() {
                   </thead>
                   <tbody>
                     <tr><td>Administrador</td><td>Acceso total al sistema.</td></tr>
-                    <tr><td>Vendedor</td><td>Solo ver lista/detalle de productos y órdenes.</td></tr>
                     <tr><td>Cliente</td><td>Solo acceso a la tienda.</td></tr>
                   </tbody>
                 </table>
